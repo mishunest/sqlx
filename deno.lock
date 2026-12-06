@@ -1,0 +1,8 @@
+{
+  "version": "5",
+  "workspace": {
+    "dependencies": [
+      "jsr:@std/assert@^1.0.10"
+    ]
+  }
+}
