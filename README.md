@@ -6,7 +6,7 @@ A lightweight, zero-dependency, single-file TypeScript SQL query string generato
 
 ---
 
-## Built With
+## Built With (Learning Stack)
 * **AI & Vibe Coding** — Architected and iterated through conversational prompting, incremental feature additions, and live feedback loops.
 * **[Deno](https://deno.com)** — Modern JavaScript/TypeScript runtime with built-in test runner, formatter, and type checker.
 * **[TypeScript](https://typescriptlang.org)** — Strict static typing for fluent method chaining and safe data shapes.
@@ -17,7 +17,7 @@ A lightweight, zero-dependency, single-file TypeScript SQL query string generato
 ---
 
 ## Features
-* **Single-File Architecture:** Everything lives in `main.ts`—easy to read, copy, or import anywhere.
+* **Single-File Architecture:** Everything lives in `main.ts` (~8.6 KB raw / ~2.5 KB gzipped)—easy to read, copy, or import anywhere.
 * **Fluent CRUD Builder:** Clean, readable syntax for `CREATE TABLE`, `SELECT`, `INSERT`, `UPDATE`, and `DELETE`.
 * **Rich Filtering:** Supports `=`, `!=`, `>`, `<`, `>=`, `<=`, `LIKE`, `IN (...)`, `IS NULL`, `IS NOT NULL`, and `AND` / `OR` logic.
 * **JSON Support:** Auto-serializes objects/arrays on `INSERT` and `UPDATE`, and queries nested paths via `json_extract()`.
