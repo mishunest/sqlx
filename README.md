@@ -6,7 +6,7 @@ A lightweight, zero-dependency, single-file TypeScript SQL query string generato
 
 ---
 
-## Built With (Learning Stack)
+## Built With
 * **AI & Vibe Coding** — Architected and iterated through conversational prompting, incremental feature additions, and live feedback loops.
 * **[Deno](https://deno.com)** — Modern JavaScript/TypeScript runtime with built-in test runner, formatter, and type checker.
 * **[TypeScript](https://typescriptlang.org)** — Strict static typing for fluent method chaining and safe data shapes.
