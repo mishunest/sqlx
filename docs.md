@@ -6,14 +6,15 @@
 
 ## Table of Contents
 1. [Quick Start](#quick-start)
-2. [Schema Initialization (`sqlx.init`)](#schema-initialization-sqlxinit)
-3. [CRUD Operations](#crud-operations)
-4. [Filtering & Logical Operators](#filtering--logical-operators)
-5. [Comparison Operators](#comparison-operators)
-6. [JSON Helpers](#json-helpers)
-7. [Sorting & Pagination](#sorting--pagination)
-8. [Safety Guardrails & `.unsafe()`](#safety-guardrails--unsafe)
-9. [Using with SQLite (`node:sqlite`)](#using-with-sqlite-nodesqlite)
+2. [Flexible Chaining Order](#flexible-chaining-order)
+3. [Schema Initialization (`sqlx.init`)](#schema-initialization-sqlxinit)
+4. [CRUD Operations](#crud-operations)
+5. [Filtering & Logical Operators](#filtering--logical-operators)
+6. [Comparison Operators](#comparison-operators)
+7. [JSON Helpers](#json-helpers)
+8. [Sorting & Pagination](#sorting--pagination)
+9. [Safety Guardrails & `.unsafe()`](#safety-guardrails--unsafe)
+10. [Using with SQLite (`node:sqlite`)](#using-with-sqlite-nodesqlite)
 
 ---
 
@@ -36,6 +37,37 @@ const query = sqlx
 console.log(query);
 // SELECT id, name, email FROM users WHERE active = 1 ORDER BY name ASC LIMIT 10;
 ```
+
+---
+
+## Flexible Chaining Order
+
+If you are new to SQL, you do **not** need to memorize the strict clause order that raw SQL requires (`SELECT` -> `FROM` -> `WHERE` -> `ORDER BY` -> `LIMIT`). `sqlx` collects your options and automatically arranges them into valid SQL when `.toSQL()` is called.
+
+All of the chains below produce the **exact same SQL query**:
+
+```typescript
+// Standard SQL order
+sqlx.table("users")
+  .select("id", "name")
+  .where("active").equal(true)
+  .orderBy("name", "ASC")
+  .limit(10)
+  .toSQL();
+
+// Reversed / natural thought order
+sqlx.table("users")
+  .limit(10)
+  .where("active").equal(true)
+  .orderBy("name", "ASC")
+  .select("id", "name")
+  .toSQL();
+
+// Both output:
+// SELECT id, name FROM users WHERE active = 1 ORDER BY name ASC LIMIT 10;
+```
+
+> **Only one rule to keep in mind:** Always place a comparison operator (like `.equal()`, `.greaterThan()`, or `.isNull()`) immediately after its `.where("column")` call so `sqlx` knows which column you are filtering.
 
 ---
 
