@@ -101,4 +101,4 @@ deno task lint
 
 ## Documentation
 
-See **[`doc.md`](./doc.md)** for the complete API guide, comparison operators, JSON helpers, and safety guardrail examples.
+See **[`doc.md`](./docs.md)** for the complete API guide, comparison operators, JSON helpers, and safety guardrail examples.
