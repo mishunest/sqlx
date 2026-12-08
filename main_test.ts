@@ -46,14 +46,7 @@ Deno.test("JSON insert and whereJson extract paths cleanly", () => {
     `INSERT INTO profiles (user_id, settings) VALUES (1, '{"lang":"en","beta":true}');`,
   );
 
-  const selectSql = sqlx
-    .table("profiles")
-    .whereJson("settings", "lang")
-    .equal("en")
-    .toSQL();
+  const selectSql = sqlx.table("profiles").whereJson("settings", "lang").equal("en").toSQL();
 
-  assertEquals(
-    selectSql,
-    "SELECT * FROM profiles WHERE json_extract(settings, '$.lang') = 'en';",
-  );
+  assertEquals(selectSql, "SELECT * FROM profiles WHERE json_extract(settings, '$.lang') = 'en';");
 });

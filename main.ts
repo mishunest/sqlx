@@ -281,5 +281,4 @@ export const sqlx = {
   },
 };
 
-
 // You can find documentation for sqlx in ./docs.md

@@ -16,13 +16,7 @@
     "@std/assert": "jsr:@std/assert@^1.0.10"
   },
   "publish": {
-    "include": [
-      "main.ts",
-      "doc.md",
-      "deno.json"
-    ],
-    "exclude": [
-      "main_test.ts"
-    ]
+    "include": ["main.ts", "doc.md", "deno.json"],
+    "exclude": ["main_test.ts"]
   }
 }

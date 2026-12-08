@@ -5,6 +5,7 @@
 ---
 
 ## Table of Contents
+
 1. [Quick Start](#quick-start)
 2. [Flexible Chaining Order](#flexible-chaining-order)
 3. [Schema Initialization (`sqlx.init`)](#schema-initialization-sqlxinit)
@@ -48,17 +49,21 @@ All of the chains below produce the **exact same SQL query**:
 
 ```typescript
 // Standard SQL order
-sqlx.table("users")
+sqlx
+  .table("users")
   .select("id", "name")
-  .where("active").equal(true)
+  .where("active")
+  .equal(true)
   .orderBy("name", "ASC")
   .limit(10)
   .toSQL();
 
 // Reversed / natural thought order
-sqlx.table("users")
+sqlx
+  .table("users")
   .limit(10)
-  .where("active").equal(true)
+  .where("active")
+  .equal(true)
   .orderBy("name", "ASC")
   .select("id", "name")
   .toSQL();
@@ -86,6 +91,7 @@ const createTableSQL = sqlx.init("users", {
 ```
 
 **Output:**
+
 ```sql
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -96,7 +102,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ```
 
-*If no column map is passed, `sqlx.init("table_name")` defaults to `{ id: "INTEGER PRIMARY KEY AUTOINCREMENT" }`.*
+_If no column map is passed, `sqlx.init("table_name")` defaults to `{ id: "INTEGER PRIMARY KEY AUTOINCREMENT" }`._
 
 ---
 
@@ -105,6 +111,7 @@ CREATE TABLE IF NOT EXISTS users (
 Start any query with `sqlx.table("table_name")` and finish with `.toSQL()`.
 
 ### 1. `SELECT`
+
 Selects all columns (`*`) by default, or pass specific column names to `.select(...)`:
 
 ```typescript
@@ -118,6 +125,7 @@ sqlx.table("users").select("id", "name").toSQL();
 ```
 
 ### 2. `INSERT`
+
 Inserts a single record from a key-value object. Strings are escaped, booleans convert to `1`/`0`, `null` converts to `NULL`, and objects/arrays are automatically serialized with `JSON.stringify()`.
 
 ```typescript
@@ -129,28 +137,20 @@ sqlx
 ```
 
 ### 3. `UPDATE`
+
 Updates matching rows with a key-value object. **Requires a `.where()` condition unless `.unsafe()` is called.**
 
 ```typescript
-sqlx
-  .table("users")
-  .update({ role: "admin" })
-  .where("id")
-  .equal(1)
-  .toSQL();
+sqlx.table("users").update({ role: "admin" }).where("id").equal(1).toSQL();
 // UPDATE users SET role = 'admin' WHERE id = 1;
 ```
 
 ### 4. `DELETE`
+
 Deletes matching rows. **Requires a `.where()` condition unless `.unsafe()` is called.**
 
 ```typescript
-sqlx
-  .table("users")
-  .delete()
-  .where("id")
-  .equal(1)
-  .toSQL();
+sqlx.table("users").delete().where("id").equal(1).toSQL();
 // DELETE FROM users WHERE id = 1;
 ```
 
@@ -160,13 +160,14 @@ sqlx
 
 Chain conditions using `.where()`, `.andWhere()`, and `.orWhere()`:
 
-| Method | Description |
-| :--- | :--- |
-| `.where(col)` | Starts a `WHERE` clause (joins with `AND` if chained after another condition) |
-| `.andWhere(col)` | Explicit alias for `.where(col)` joined with `AND` |
-| `.orWhere(col)` | Starts a condition joined with `OR` |
+| Method           | Description                                                                   |
+| :--------------- | :---------------------------------------------------------------------------- |
+| `.where(col)`    | Starts a `WHERE` clause (joins with `AND` if chained after another condition) |
+| `.andWhere(col)` | Explicit alias for `.where(col)` joined with `AND`                            |
+| `.orWhere(col)`  | Starts a condition joined with `OR`                                           |
 
 **Example:**
+
 ```typescript
 sqlx
   .table("tickets")
@@ -186,24 +187,25 @@ sqlx
 
 Every `.where()`, `.andWhere()`, `.orWhere()`, or `.whereJson()` call must be followed by one of the comparison operators below:
 
-| Method | SQL Output | Example |
-| :--- | :--- | :--- |
-| `.equal(val)` | `col = val` *(or `IS NULL` if `null`)* | `.where("id").equal(5)` |
-| `.notEqual(val)` | `col != val` *(or `IS NOT NULL` if `null`)* | `.where("role").notEqual("guest")` |
-| `.isNull()` | `col IS NULL` | `.where("deleted_at").isNull()` |
-| `.isNotNull()` | `col IS NOT NULL` | `.where("verified_at").isNotNull()` |
-| `.greaterThan(val)` | `col > val` | `.where("age").greaterThan(18)` |
-| `.lessThan(val)` | `col < val` | `.where("price").lessThan(100)` |
-| `.greaterThanOrEqual(val)` | `col >= val` | `.where("score").greaterThanOrEqual(50)` |
-| `.lessThanOrEqual(val)` | `col <= val` | `.where("stock").lessThanOrEqual(10)` |
-| `.like(pattern)` | `col LIKE 'pattern'` | `.where("email").like("%@gmail.com")` |
-| `.in([...values])` | `col IN (...)` | `.where("status").in(["paid", "shipped"])` |
+| Method                     | SQL Output                                  | Example                                    |
+| :------------------------- | :------------------------------------------ | :----------------------------------------- |
+| `.equal(val)`              | `col = val` _(or `IS NULL` if `null`)_      | `.where("id").equal(5)`                    |
+| `.notEqual(val)`           | `col != val` _(or `IS NOT NULL` if `null`)_ | `.where("role").notEqual("guest")`         |
+| `.isNull()`                | `col IS NULL`                               | `.where("deleted_at").isNull()`            |
+| `.isNotNull()`             | `col IS NOT NULL`                           | `.where("verified_at").isNotNull()`        |
+| `.greaterThan(val)`        | `col > val`                                 | `.where("age").greaterThan(18)`            |
+| `.lessThan(val)`           | `col < val`                                 | `.where("price").lessThan(100)`            |
+| `.greaterThanOrEqual(val)` | `col >= val`                                | `.where("score").greaterThanOrEqual(50)`   |
+| `.lessThanOrEqual(val)`    | `col <= val`                                | `.where("stock").lessThanOrEqual(10)`      |
+| `.like(pattern)`           | `col LIKE 'pattern'`                        | `.where("email").like("%@gmail.com")`      |
+| `.in([...values])`         | `col IN (...)`                              | `.where("status").in(["paid", "shipped"])` |
 
 ---
 
 ## JSON Helpers
 
 ### Automatic JSON Serialization
+
 Any plain object or array passed to `.insert()` or `.update()` is automatically stringified and escaped:
 
 ```typescript
@@ -215,14 +217,11 @@ sqlx
 ```
 
 ### Querying JSON Paths (`.whereJson`)
+
 Filter rows by nested JSON properties using SQLite's `json_extract(column, '$.path')` function:
 
 ```typescript
-sqlx
-  .table("profiles")
-  .whereJson("settings", "lang")
-  .equal("en")
-  .toSQL();
+sqlx.table("profiles").whereJson("settings", "lang").equal("en").toSQL();
 // SELECT * FROM profiles WHERE json_extract(settings, '\$.lang') = 'en';
 ```
 
@@ -232,21 +231,17 @@ You can also pass `"OR"` as the third argument to `.whereJson(column, path, "OR"
 
 ## Sorting & Pagination
 
-| Method | Description | Example |
-| :--- | :--- | :--- |
-| `.orderBy(col, dir)` | Sorts by `ASC` (default) or `DESC` | `.orderBy("created_at", "DESC")` |
-| `.limit(count)` | Caps the number of rows returned | `.limit(20)` |
-| `.offset(count)` | Skips `count` rows (for pagination) | `.offset(40)` |
-| `.find()` | Shorthand for `.limit(1)` | `.where("id").equal(1).find()` |
+| Method               | Description                         | Example                          |
+| :------------------- | :---------------------------------- | :------------------------------- |
+| `.orderBy(col, dir)` | Sorts by `ASC` (default) or `DESC`  | `.orderBy("created_at", "DESC")` |
+| `.limit(count)`      | Caps the number of rows returned    | `.limit(20)`                     |
+| `.offset(count)`     | Skips `count` rows (for pagination) | `.offset(40)`                    |
+| `.find()`            | Shorthand for `.limit(1)`           | `.where("id").equal(1).find()`   |
 
 **Pagination Example (Page 3, 20 items per page):**
+
 ```typescript
-sqlx
-  .table("posts")
-  .orderBy("created_at", "DESC")
-  .limit(20)
-  .offset(40)
-  .toSQL();
+sqlx.table("posts").orderBy("created_at", "DESC").limit(20).offset(40).toSQL();
 // SELECT * FROM posts ORDER BY created_at DESC LIMIT 20 OFFSET 40;
 ```
 
@@ -255,11 +250,13 @@ sqlx
 ## Safety Guardrails & `.unsafe()`
 
 By default, `sqlx` protects against common mistakes by throwing descriptive `Error` exceptions:
-* **Unfiltered Mutations:** Calling `.update()` or `.delete()` without a `.where()` condition throws an error to prevent accidental full-table overwrites or deletions.
-* **Incomplete Conditions:** Calling `.where("col")` without chaining an operator before `.toSQL()` throws an error.
-* **Invalid Numbers:** Passing `NaN` or `Infinity` throws an error.
+
+- **Unfiltered Mutations:** Calling `.update()` or `.delete()` without a `.where()` condition throws an error to prevent accidental full-table overwrites or deletions.
+- **Incomplete Conditions:** Calling `.where("col")` without chaining an operator before `.toSQL()` throws an error.
+- **Invalid Numbers:** Passing `NaN` or `Infinity` throws an error.
 
 ### Bypassing Guardrails with `.unsafe()`
+
 When you intentionally want to run a table-wide `UPDATE` or `DELETE`, call `.unsafe()` anywhere in the chain:
 
 ```typescript
